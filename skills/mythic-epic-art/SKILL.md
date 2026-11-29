@@ -14,7 +14,6 @@ One script, `scripts/generate.py`, wraps the user's subject in a fixed style pro
 |---|---|---|---|
 | `space` (default) | Hugging Face Space `black-forest-labs/FLUX.1-dev` on free ZeroGPU | Free HF account + a read token (`HF_TOKEN`) | Free daily GPU quota, roughly a handful of images per day; refills daily |
 | `local` | The user's own NVIDIA GPU (diffusers, FLUX.1-schnell by default) | 8 GB+ VRAM, `pip install torch diffusers transformers accelerate sentencepiece protobuf` | Unlimited |
-| `hf` | HF Inference Providers | HF credits | Free accounts get very little; usually fails with "purchase credits" |
 
 Install the client for the default backend: `pip install gradio_client pillow`.
 

@@ -3,13 +3,12 @@
 
 Free backends only, open-source models:
   space  free Hugging Face Space (ZeroGPU) running FLUX.1-dev, using your free daily GPU quota (default)
-  hf     Hugging Face Inference Providers (uses monthly HF credits; free accounts get very few)
   local  your own NVIDIA GPU with diffusers (unlimited, no account needed)
 
   python generate.py --subject "Lord Krishna ..." --hero-look off --mood divine-calm --aspect 9:16
   python generate.py --dry-run --subject "..."        # print the prompt only
 
-Env: HF_TOKEN (space/hf backends; a free read token is enough). In Claude cloud sessions the
+Env: HF_TOKEN (space backend; a free read token is enough). In Claude cloud sessions the
 network proxy injects it, so any placeholder works.
 """
 from __future__ import annotations
@@ -69,7 +68,6 @@ SHOTS = {
 ASPECTS = {"16:9": (1344, 768), "9:16": (768, 1344), "1:1": (1024, 1024), "4:5": (896, 1120), "3:2": (1216, 832), "21:9": (1536, 640)}
 
 DEFAULT_SPACE = "black-forest-labs/FLUX.1-dev"
-DEFAULT_HF_MODEL = "black-forest-labs/FLUX.1-dev"
 DEFAULT_LOCAL_MODEL = "black-forest-labs/FLUX.1-schnell"
 
 
@@ -152,18 +150,6 @@ def run_space(prompt, space, width, height, steps, seed):
     return Image.open(path).convert("RGB")
 
 
-def run_hf(prompt, model, width, height, steps, seed, provider):
-    from huggingface_hub import InferenceClient
-
-    client = InferenceClient(provider=provider, api_key=hf_token())
-    kwargs = dict(model=model, width=width, height=height)
-    if steps:
-        kwargs["num_inference_steps"] = steps
-    if seed is not None:
-        kwargs["seed"] = seed
-    return client.text_to_image(prompt, **kwargs)
-
-
 def run_local(prompt, model, width, height, steps, seed):
     try:
         import torch
@@ -199,9 +185,8 @@ def main():
                     help="on = topknot/beard/bare torso hero; off for Krishna, heroines, Hanuman, armoured characters")
     ap.add_argument("--extra", help="extra details appended to the prompt")
     ap.add_argument("--aspect", choices=ASPECTS, default="16:9")
-    ap.add_argument("--backend", choices=["space", "hf", "local"], default="space")
-    ap.add_argument("--model", help=f"default: {DEFAULT_SPACE} (space) / {DEFAULT_HF_MODEL} (hf) / {DEFAULT_LOCAL_MODEL} (local)")
-    ap.add_argument("--provider", default="auto", help="hf inference provider (auto, fal-ai, wavespeed, ...)")
+    ap.add_argument("--backend", choices=["space", "local"], default="space")
+    ap.add_argument("--model", help=f"default: {DEFAULT_SPACE} (space) / {DEFAULT_LOCAL_MODEL} (local)")
     ap.add_argument("--steps", type=int)
     ap.add_argument("--seed", type=int)
     ap.add_argument("--out", default="mythic-out")
@@ -209,7 +194,7 @@ def main():
     a = ap.parse_args()
 
     prompt = build_prompt(a.subject, a.mood, a.palette, a.shot, a.extra, a.hero_look == "on", a.style)
-    model = a.model or {"space": DEFAULT_SPACE, "hf": DEFAULT_HF_MODEL, "local": DEFAULT_LOCAL_MODEL}[a.backend]
+    model = a.model or {"space": DEFAULT_SPACE, "local": DEFAULT_LOCAL_MODEL}[a.backend]
     w, h = ASPECTS[a.aspect]
     if a.dry_run:
         print(f"# backend={a.backend} model={model} size={w}x{h}\n\n{prompt}")
@@ -218,8 +203,6 @@ def main():
     print(f"Generating {w}x{h} with {model} ({a.backend})...", file=sys.stderr)
     if a.backend == "space":
         img = run_space(prompt, model, w, h, a.steps, a.seed)
-    elif a.backend == "hf":
-        img = run_hf(prompt, model, w, h, a.steps, a.seed, a.provider)
     else:
         img = run_local(prompt, model, w, h, a.steps, a.seed)
 
