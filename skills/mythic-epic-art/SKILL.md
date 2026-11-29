@@ -1,93 +1,74 @@
 ---
 name: mythic-epic-art
-description: Draw illustrations in a "mythic epic" painterly style — Indian epic / mythological heroes and deities (Krishna, Arjuna, Karna, Rama, Hanuman, Shiva…) with glowing golden divine weapons, fire and embers, cel-shaded figures and cool misty mountain skies. Claude draws the art itself as SVG code and renders it to PNG with a local browser — completely free, no API keys, no paid or third-party AI image services. Use when the user asks for art "in this style", mythological hero art, divine archer / chakra / trident key art, or a poster/reel frame of an epic character.
+description: Generate cinematic anime key art of Indian epic / mythological heroes and deities (Krishna, Arjuna, Karna, Rama, Shiva, Hanuman…) in a fixed "mythic epic" style — glowing golden divine weapons, fire and embers, intense glowing eyes, dramatic close-ups, cool misty mountain skies. Free only: open-source models (FLUX.1-dev) on a free Hugging Face Space GPU, or on the user's own GPU. No paid AI services. Use when the user asks for art "in this style", mythological hero / divine archer / chakra / trident art, or a reel or poster frame of an epic character.
 ---
 
-# Mythic Epic Art (free, Claude-drawn)
+# Mythic Epic Art: cinematic anime, free
 
-Claude draws every piece itself as **SVG code**. A small kit (`scripts/kit.mjs`) supplies the parts
-every piece of the style shares: the painterly filters, cool sky, misty mountains, divine glow,
-fire, embers and grain. Claude draws the character on top with hand-written paths. `scripts/render.mjs`
-turns the SVG into a PNG with headless Chromium.
+One script, `scripts/generate.py`, wraps the user's subject in a fixed style prompt and sends it to a
+**free, open-source** image model. Examples: `examples/krishna.png`, `examples/arjuna.png`.
 
-**Cost: zero.** No API keys and no external AI services: only Node 18+, plus Playwright/Chromium for
-PNG output. If those are missing, the SVG still opens in any web browser.
+## Backends (all free)
 
-Be honest with the user about the result: this is a **stylized vector illustration**. It has the
-style's colour script, lighting, glow and composition, but not the dense rendered detail of an AI
-image model. That gap is the trade-off for being free and fully under Claude's control.
+| `--backend` | Runs on | Needs | Limits |
+|---|---|---|---|
+| `space` (default) | Hugging Face Space `black-forest-labs/FLUX.1-dev` on free ZeroGPU | Free HF account + a read token (`HF_TOKEN`) | Free daily GPU quota, roughly a handful of images per day; refills daily |
+| `local` | The user's own NVIDIA GPU (diffusers, FLUX.1-schnell by default) | 8 GB+ VRAM, `pip install torch diffusers transformers accelerate sentencepiece protobuf` | Unlimited |
+| `hf` | HF Inference Providers | HF credits | Free accounts get very little; usually fails with "purchase credits" |
+
+Install the client for the default backend: `pip install gradio_client pillow`.
+
+**Claude cloud sessions:** the proxy injects the token for `huggingface.co` and for the Space host
+`black-forest-labs-flux-1-dev.hf.space`. Both hosts must be allowed in the environment's network
+settings and have the HF token saved as a network secret. No `HF_TOKEN` variable is needed. If you
+switch to another Space with `--model`, its `<owner>-<name>.hf.space` host needs the same setup.
 
 ## Workflow
 
-1. **Pin the subject and one decisive moment**: who it is, their weapon or divine object, the emotion,
-   and the pose. Examples: Krishna balancing the Sudarshana Chakra on one finger, or Arjuna at full
-   draw. Use 9:16 (1080×1920) for reels and 16:9 (1920×1080) for posters.
-2. **Read `references/style-guide.md`**, especially *Drawing recipe* and *Character anatomy cheats*.
-3. **Copy `examples/krishna.mjs`** as the starting point. Its default export returns the SVG string.
-   Keep the layer order:
-   1. `sky` and `clouds`
-   2. `mountains` and `mist`
-   3. `halo` behind the focal object
-   4. back cloth and hair
-   5. torso, cloth and ornaments
-   6. arms and hands
-   7. the focal weapon (with `flameRing`)
-   8. head, face and crown
-   9. `embers`
-   10. `finish`
-4. **Render and look**:
+1. **Pin the subject and one decisive moment**: who, the divine object, the action and the emotion.
+   Use 9:16 for reels and 16:9 for posters.
+2. **Dry-run** to read the full prompt:
    ```bash
-   node skills/mythic-epic-art/scripts/render.mjs path/to/piece.mjs out.png
+   python skills/mythic-epic-art/scripts/generate.py --dry-run --subject "..."
    ```
-   Open the PNG (Claude: Read it as an image) and check it against the checklist below. Expect
-   **2–4 passes**. Typical fixes: the glow washing out a limb (draw `halo` earlier), hands hidden
-   behind the weapon, flat silhouettes (add a shadow shape plus a rim stroke), or a busy background.
-5. Deliver the PNG (and the SVG, which is editable and resolution-independent). Use `--scale 2` for a
-   2× sharper PNG.
+3. **Generate**:
+   ```bash
+   # Arjuna, like the reference reel
+   python skills/mythic-epic-art/scripts/generate.py --aspect 9:16 --mood fury --shot closeup \
+     --subject "Arjuna drawing the colossal glowing golden Gandiva bow to full draw, a flaming arrow aimed straight at the viewer"
 
-## Kit reference (`scripts/kit.mjs`)
+   # Krishna: --hero-look off so he doesn't get the topknot/beard default
+   python skills/mythic-epic-art/scripts/generate.py --aspect 9:16 --hero-look off --mood divine-calm --shot medium \
+     --subject "Lord Krishna with luminous blue skin, peacock feather in his golden crown, yellow pitambara, vaijayanti garland, the Sudarshana Chakra blazing with golden fire above his raised right index finger" \
+     --extra "The Sudarshana Chakra is the brightest object in the frame"
+   ```
+4. **Look at the result** (Claude: Read the PNG) and check it against the checklist. Fix with
+   `--extra` or a new `--seed`; see *Fixing drift* in `references/style-guide.md`. Spend quota
+   carefully: dry-run first and change one thing at a time.
 
-| Function | What it draws |
-|---|---|
-| `svgDoc({w,h,body})` | Wraps everything and injects `defs` (filters + gradients) |
-| `sky({w,h,top,mid,haze,horizon})` | Cool blue-grey gradient with brush texture |
-| `clouds({w,h,count,seed})` | Soft painted cloud masses |
-| `mountains({w,h,layers,seed,baseY})` | Jagged ridges with snow caps that fade into haze |
-| `mist({w,h,y,count})` | Drifting mist bands |
-| `halo({cx,cy,r})` | Big warm bloom behind the focal object (draw it **before** the figure) |
-| `flameRing({cx,cy,r,count,swirl})` | Ring of flame tongues (chakra, halo, burning arrowhead) |
-| `flame(x,y,angle,len,wid)` | A single flame tongue |
-| `embers({w,h,count,cx,cy,spread})` | Sparks and embers, clustered around a point or scattered |
-| `finish({w,h,grain})` | Grain, brush texture and vignette (draw it last) |
-| `PALETTE`, `mix(a,b,t)`, `rng(seed)` | Style colours, colour mixing, deterministic randomness |
-
-Filters to use on your own shapes:
-- `filter="url(#paint)"`: brushy edges, for figures and cloth.
-- `url(#paintSoft)`: hair and big masses.
-- `url(#glow)`: gold and fire.
-- `url(#blur3)`: soft rim-light strokes.
-
-Gradients: `url(#goldMetal)` for ornaments and weapons, `url(#goldOrb)` for glowing discs,
-`url(#fireGrad)`.
+| Flag | Default | Notes |
+|---|---|---|
+| `--subject` | required | Who/what/action. Leave out style words; the script adds them |
+| `--mood` | `fury` | `fury`, `resolve`, `sorrow`, `divine-calm`, `war-cry` |
+| `--palette` | `gold-fire` | `gold-fire`, `blue-divine`, `crimson-war`, `dusk-saffron` |
+| `--shot` | `closeup` | `closeup`, `medium`, `wide` |
+| `--hero-look` | `on` | `on` = topknot, beard, bare torso, dhoti, rudraksha (the reference hero). `off` for deities with their own iconography, heroines, Hanuman, armoured characters |
+| `--extra` | none | Extra details appended to the prompt |
+| `--aspect` | `16:9` | `9:16`, `1:1`, `4:5`, `3:2`, `21:9` |
+| `--seed` | random | Fix it to compare prompt tweaks |
+| `--out` | `mythic-out/` | Saves the PNG plus a `.json` with the prompt and settings |
 
 ## Style checklist
 
-- [ ] **Value plan:** the cool, desaturated background is darker than the focal glow. The only
-      saturated, hot, bright area is the weapon, its fire and its light on the figure.
-- [ ] **Cel shading:** every body part has a base shape, a hard-edged shadow shape on the side away
-      from the light, and a warm **rim stroke** (`#ffb257`-ish, blurred) on the side facing the
-      divine light.
-- [ ] **Hero object:** ornate gold (`goldMetal`), glow filter, flame ring, light swirl arcs and a halo.
-- [ ] **Character:** black hair mass with a few lighter strands; gold ornaments (crown, earrings,
-      armbands, necklace); traditional drapery with a strong diagonal fold.
-- [ ] **Background:** at least three mountain layers fading into haze, plus mist, and nothing sharp
-      that competes with the figure.
-- [ ] **Composition:** one strong diagonal line of action, hero fills 60–80% of the frame, and the
-      focal object sits in the upper third.
-- [ ] **Finish:** embers around the focal object, grain and vignette.
+- [ ] Anime rendering with crisp line art and cel shading plus painted light; not photoreal, not 3D, not childish
+- [ ] Glowing eyes (amber/gold) and a strong, readable expression
+- [ ] Hero object: ornate gold with filigree, glowing, fire or energy, the brightest thing in the frame
+- [ ] Cool, desaturated blue-grey sky and misty peaks against a warm gold/orange focal glow
+- [ ] Embers and sparks; rim light on hair and shoulders
+- [ ] Dramatic framing: foreshortening or a low angle, a diagonal line of action, the hero filling the frame
+- [ ] Correct iconography (see the style guide)
 
 ## Respectful depiction
 
-These are figures of living faith. Keep depictions dignified and recognisable by their traditional
-iconography, such as Krishna's blue skin, peacock feather, flute and yellow pitambara, or Shiva's
-trident, crescent moon and serpent. Never sexualise or mock them.
+These are figures of living faith. Keep depictions dignified and true to their iconography; never
+sexualise or mock them.
