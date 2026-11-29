@@ -64,13 +64,13 @@ const MOTIONS = {
   'draw-release':
     'The hero slowly pulls the bowstring tighter, flames build on the arrowhead, then releases and the arrow streaks toward the camera with a burst of embers',
   ignite:
-    'The arrowhead bursts into flame, fire runs along the shaft, golden light pulses through the bow filigree, the hero's eyes flare brighter',
+    'The arrowhead bursts into flame, fire runs along the shaft, golden light pulses through the bow filigree, the hero\'s eyes flare brighter',
   'breathing-hold':
     'The hero holds the draw perfectly still, subtle breathing, hair and cloth stir in the wind, embers drift upward, the bow glow pulses softly',
   orbit:
     'Slow cinematic push-in with a slight orbit around the hero, gentle parallax on the misty mountains, embers drifting',
   wind:
-    'Strong mountain wind whips the hero's hair and cloth, mist rolls past the peaks, the hero holds a steady draw, sparks streaming from the arrowhead',
+    'Strong mountain wind whips the hero\'s hair and cloth, mist rolls past the peaks, the hero holds a steady draw, sparks streaming from the arrowhead',
 };
 
 const MOTION_SUFFIX =
