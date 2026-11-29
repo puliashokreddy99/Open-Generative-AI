@@ -68,3 +68,21 @@ Override per run with `--style`, or save one on the character.
   in a corner. For an exact match to an existing sheet, use a reference-image model such as
   FLUX.1 Kontext. That's not built in yet.
 - Only make sheets of original characters, or of people who have agreed to it.
+
+## Sheets to reel (video, free)
+
+`scripts/sheet2reel.py` turns sheets into a vertical 1080×1920 MP4. It needs only Pillow, numpy and
+ffmpeg: no AI, no GPU and no quota. It cuts each sheet into panels at the detected divider lines and
+plays them as a montage. Each shot gets a slow push-in and a punch-in on the cut, with a shake on
+angry, crying and surprised beats. It adds labels, film grain, a whoosh plus low pulse on every cut,
+and an end card.
+
+```bash
+python skills/character-sheet-art/scripts/sheet2reel.py --portrait portrait.png \
+  --expressions expressions.png --emotions emotions.png --turnaround turnaround.png \
+  --duration 10 --out reel.mp4
+```
+
+Any subset of sheets works. Grids default to 3x2 / 3x1 / 3x1; override with `--expressions-grid` and
+similar. Other options: `--title`, `--fade 0.12` (crossfades instead of hard cuts), `--no-audio`.
+This is motion-graphics animation of still panels, not AI character motion.
