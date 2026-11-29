@@ -52,59 +52,58 @@ supports it.
 - Strong diagonal: bowstring vertical line + arrow horizontal = cross-shaped tension.
 - Background: low horizon, distant snowy mountains, haze.
 
-## 6. Prompt template
+## 6. Drawing recipe (SVG)
 
-```
-{SUBJECT}. {MOOD_FACE}. {SHOT}.
-Stylized 2.5D digital painting, premium animated-series key art, painterly cel shading with visible
-brush strokes, hand-painted textures, sharp readable silhouettes, minimal linework.
-Indian epic mythology aesthetic: jet-black wind-swept hair tied in a topknot, short beard, glowing
-amber eyes, bare muscular bronze-skinned torso with stylized heroic anatomy, ivory dhoti and
-angavastram, rudraksha bead mala, gold armlets.
-{PALETTE_WEAPON}. Fire igniting at the arrowhead, embers and sparks, soft light bloom.
-Background: desaturated cool blue-grey sky with misty Himalayan peaks, atmospheric perspective,
-simplified painterly background.
-Lighting: warm motivated light from the divine weapon, cool ambient fill, rim light on hair and shoulders.
-Color contrast of cool background versus warm saturated gold and orange focal glow.
-Dramatic foreshortening, dynamic diagonal composition, cinematic framing, high detail on face,
-hands and weapon.
-Avoid: photorealism, 3D render, plastic CGI skin, chibi or flat anime style, text, watermark,
-extra fingers, deformed hands, duplicated arrows, cluttered background.
-```
+How each style trait translates into SVG, in the order you should paint:
 
-(Most current models ignore a separate negative prompt field, so the "Avoid" line lives in the
-prompt.)
-
-## 7. Example subjects
-
-1. `A fierce bearded archer with a topknot drawing a colossal glowing golden bow, flaming arrow aimed straight at the viewer`
-2. `Karna in golden kavacha armour and glowing kundala earrings, drawing the Vijaya bow at sunset on the Kurukshetra battlefield`
-3. `Eklavya alone in a misty forest clearing, drawing a simple bamboo bow that glows with golden light, eyes closed in focus`
-4. `Parashurama raising a blazing golden axe, ash-smeared skin, storm clouds over snowy peaks`
-5. `Bhishma lying on a bed of arrows, serene, golden light rising from the arrows into a dawn sky` (`--mood divine-calm --shot wide`)
-6. `An original warrior-sage with a trident wreathed in blue lightning, standing on a glacier` (`--palette blue-divine`)
-
-## 8. Fixing drift
-
-| Problem | Add to `--extra` |
+| Layer | Technique |
 |---|---|
-| Too photoreal | `stylized painted illustration, not a photograph, painterly brush strokes` |
-| Too flat / anime | `volumetric painterly shading, 2.5D depth, mature proportions` |
-| Plastic 3D look | `hand-painted textures, matte skin, no subsurface CGI gloss` |
-| Bow not glowing | `the bow emits strong golden light and is the brightest object in the frame` |
-| Background too busy | `minimal hazy background, soft focus mountains, large negative space of sky` |
-| Hands broken | `clear anatomically correct hands gripping the bow and string` (or switch `--shot medium`) |
-| Face too calm | `snarling with gritted teeth, furrowed brow, veins on temple` |
+| Sky | `sky()`, a vertical gradient from dark slate at the top to pale haze at the horizon, plus the brush-noise overlay |
+| Clouds / mist | Big ellipses with `#bigGlow` blur at 0.2–0.4 opacity, never hard-edged |
+| Mountains | `mountains()`: 3+ layers, the far ones lighter and closer to the haze colour, with snow caps only on the far layers |
+| Focal halo | `halo()` **before** the figure, so it lights the scene without washing out limbs drawn on top |
+| Back cloth / hair | Big silhouettes with `#paintSoft`, plus 2–4 lighter strand strokes (`#3b4366`) |
+| Body parts | For each: (1) base shape, (2) hard-edged shadow shape on the side away from the light, (3) optional light shape, (4) warm rim stroke `stroke-width 6–9` with `#blur3`. Group with `filter="url(#paint)"` |
+| Anatomy lines | Short curved strokes in the deep shadow colour at 0.45–0.7 opacity (pecs, abs, knuckles), with highlight strokes on the lit side |
+| Ornaments | `url(#goldMetal)` fills with `#glow`, red `#c0263a` and green `#2a8a6a` gems, and `#fff3c4` dashed highlights |
+| Focal weapon | Gold shape, then `flameRing`, then light swirl arcs (partial circles, decreasing width/opacity), then `embers` clustered around it |
+| Face | Draw last so it sits on top: base, shadow side, cheek light, rim; then brows, eyes, nose, lips and tilak as strokes |
+| Finish | `embers` (scattered, small) then `finish()` |
 
-## 9. Motion presets (image → video)
+## 7. Character anatomy cheats
 
-| Preset | Motion prompt idea |
+- **Head:** an oval about 200 × 275 px on a 1080 × 1920 canvas. Eyes sit at 45% of the head's height,
+  the nose tip at 70% and the mouth at 82%.
+- **Closed serene eyes:** a downward arc (`Q` curve) with two tiny lash ticks at the outer corners and
+  a 2 px gold glow line underneath.
+- **Fierce eyes:** an almond shape filled with `#ffcf5a`, a dark pupil, a brow pulled into a V, and
+  gritted teeth drawn as a pale rectangle with vertical tick lines.
+- **Fist with raised index finger:** a rounded-rect fist, 3 knuckle crease strokes, a thumb wrapping
+  across the front, and the finger as a capsule. Keep the fingertip **clear of** the weapon it
+  balances.
+- **Arms:** build them from two tapered quads (upper arm and forearm). Make the elbow overlap and put
+  the armband over the join to hide it.
+- **Drapery:** one long diagonal band (angavastram) with 2–3 fold strokes in the deep colour and one
+  bright edge stroke on the lit side.
+
+## 8. Iconography quick reference
+
+| Figure | Must-have details |
 |---|---|
-| `draw-release` | Slowly pulls the string tighter, flames build on the arrowhead, then releases — arrow streaks toward camera with a burst of embers |
-| `ignite` | Arrowhead bursts into flame, fire runs along the shaft, glow pulses through the bow's filigree, eyes flare brighter |
-| `breathing-hold` | Holds the draw; subtle breathing, hair and cloth stir in wind, embers drift, bow glow pulses |
-| `orbit` | Slow cinematic push-in and slight orbit around the hero, parallax on mountains, embers drift |
-| `wind` | Strong mountain wind whips hair and cloth, mist rolls past the peaks, steady draw |
+| Krishna | Blue skin, peacock feather, gold mukut, flute, yellow pitambara, vaijayanti garland; optional Sudarshana Chakra |
+| Arjuna | Gandiva bow (golden, glowing), topknot, quiver, chariot banner with Hanuman |
+| Karna | Golden kavacha armour and kundala earrings, Vijaya bow, sun motif behind |
+| Rama | Green or dark-blue skin, Kodanda bow, crown, calm resolve |
+| Shiva | Ash-blue skin, jata with crescent moon and Ganga, trident, serpent, third eye, rudraksha |
+| Hanuman | Vermilion/orange body, gada (mace), crown, tail |
 
-Always end motion prompts with "maintain the original painterly style, colors and character design"
-so the video model doesn't drift to 3D.
+## 9. Fixing common problems
+
+| Problem | Fix |
+|---|---|
+| Limb looks grey/washed out | The glow or halo is drawn after it. Move `halo()` before the figure, so only the weapon gets `#glow` |
+| Figure looks flat | Add the shadow shape plus a rim stroke to every part, and raise shadow contrast (`#26407f` vs `#3f64b3`) |
+| Background competes | Lower mountain contrast, add `mist()`, and push far layers toward the haze colour |
+| Weapon doesn't pop | Larger `halo` radius, more `embers` around it, and swirl arcs; darken the sky top |
+| Edges look too clean / vector | Wrap groups in `filter="url(#paint)"`, raise `finish` grain to 0.2 |
+| Hands unclear | Keep hands outside the weapon's silhouette and add a deep-colour outline stroke |
