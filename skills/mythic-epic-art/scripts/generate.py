@@ -78,7 +78,40 @@ def sentence(s: str) -> str:
     return s if s.endswith((".", "!", "?")) else s + "."
 
 
-def build_prompt(subject, mood="fury", palette="gold-fire", shot="closeup", extra=None, hero_look=True) -> str:
+# Second preset, copied from a user-supplied character sheet: clean semi-realistic comic portraits.
+INK_PORTRAIT = {
+    "style": (
+        "Semi-realistic digital comic illustration in a graphic-novel / editorial character-art style: "
+        "clean confident black ink line art with varied line weight, fine ink hatching for stubble, eyebrows and "
+        "individual hair strands, flat cel shading with soft airbrushed gradients, warm golden-tan skin with peach "
+        "highlights and soft brown shadows, realistic anatomy and proportions, expressive but natural facial expression, "
+        "matte finish, muted earthy palette."
+    ),
+    "background": "Plain flat neutral warm-grey studio background, no scenery.",
+    "lighting": "Soft even front studio lighting, gentle shadows under the chin and hair, no dramatic light effects.",
+    "avoid": (
+        "Avoid: photorealism, photograph, 3D render, anime or manga eyes, chibi, glowing effects, heavy texture, "
+        "busy background, text, watermark, extra fingers, deformed hands."
+    ),
+    "shots": {
+        "closeup": "Head-and-shoulders portrait, centered, facing the viewer",
+        "medium": "Waist-up portrait, centered",
+        "wide": "Full-body standing pose, centered, whole figure visible from head to shoes",
+        "sheet": "Character design sheet with several panels of the same character on a grey background, consistent design in every panel",
+    },
+}
+STYLE_PRESETS = ["mythic-anime", "ink-portrait"]
+
+
+def build_prompt(subject, mood="fury", palette="gold-fire", shot="closeup", extra=None, hero_look=True,
+                 style="mythic-anime") -> str:
+    if style == "ink-portrait":
+        shot_text = INK_PORTRAIT["shots"].get(shot, INK_PORTRAIT["shots"]["closeup"])
+        parts = [sentence(subject), sentence(shot_text), INK_PORTRAIT["style"], INK_PORTRAIT["background"],
+                 INK_PORTRAIT["lighting"], sentence(extra) if extra else "", INK_PORTRAIT["avoid"]]
+        return " ".join(p for p in parts if p)
+    if shot == "sheet":
+        shot = "medium"
     parts = [
         sentence(subject),
         sentence(MOODS[mood][0].upper() + MOODS[mood][1:]),
@@ -156,9 +189,12 @@ def run_local(prompt, model, width, height, steps, seed):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--subject", required=True, help="who / what / action; style words are added for you")
+    ap.add_argument("--style", choices=STYLE_PRESETS, default="mythic-anime",
+                    help="mythic-anime = glowing-weapon epic key art; ink-portrait = clean semi-realistic comic character art "
+                         "(ignores --mood/--palette/--hero-look; put the expression in --subject)")
     ap.add_argument("--mood", choices=MOODS, default="fury")
     ap.add_argument("--palette", choices=PALETTES, default="gold-fire")
-    ap.add_argument("--shot", choices=SHOTS, default="closeup")
+    ap.add_argument("--shot", choices=[*SHOTS, "sheet"], default="closeup", help="sheet = multi-panel character sheet (ink-portrait)")
     ap.add_argument("--hero-look", choices=["on", "off"], default="on",
                     help="on = topknot/beard/bare torso hero; off for Krishna, heroines, Hanuman, armoured characters")
     ap.add_argument("--extra", help="extra details appended to the prompt")
@@ -172,7 +208,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
-    prompt = build_prompt(a.subject, a.mood, a.palette, a.shot, a.extra, a.hero_look == "on")
+    prompt = build_prompt(a.subject, a.mood, a.palette, a.shot, a.extra, a.hero_look == "on", a.style)
     model = a.model or {"space": DEFAULT_SPACE, "hf": DEFAULT_HF_MODEL, "local": DEFAULT_LOCAL_MODEL}[a.backend]
     w, h = ASPECTS[a.aspect]
     if a.dry_run:

@@ -49,6 +49,7 @@ switch to another Space with `--model`, its `<owner>-<name>.hf.space` host needs
 | Flag | Default | Notes |
 |---|---|---|
 | `--subject` | required | Who/what/action. Leave out style words; the script adds them |
+| `--style` | `mythic-anime` | `mythic-anime` (glowing-weapon epic key art) or `ink-portrait` (clean semi-realistic comic character art: ink line work, stubble hatching, flat cel shading, plain grey background). With `ink-portrait`, describe the expression in `--subject`; `--mood`, `--palette` and `--hero-look` are ignored, and `--shot sheet` makes a multi-panel character sheet |
 | `--mood` | `fury` | `fury`, `resolve`, `sorrow`, `divine-calm`, `war-cry` |
 | `--palette` | `gold-fire` | `gold-fire`, `blue-divine`, `crimson-war`, `dusk-saffron` |
 | `--shot` | `closeup` | `closeup`, `medium`, `wide` |
