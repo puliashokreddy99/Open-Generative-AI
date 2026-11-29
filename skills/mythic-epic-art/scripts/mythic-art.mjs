@@ -30,7 +30,7 @@ const LIGHTING_BLOCK = [
 ].join(' ');
 
 const AVOID_BLOCK =
-  'Avoid: photorealism, 3D render, plastic CGI skin, chibi or flat anime style, text, watermark, extra fingers, deformed hands, duplicated arrows, cluttered background.';
+  'Avoid: photorealism, 3D render, plastic CGI skin, chibi or flat anime style, text, watermark, extra fingers, deformed hands, duplicated weapons, cluttered background.';
 
 const MOODS = {
   fury: 'Snarling expression with gritted bared teeth, furrowed heavy brow, eyes blazing with amber light',
@@ -42,20 +42,20 @@ const MOODS = {
 
 const PALETTES = {
   'gold-fire':
-    'Oversized ornate golden divine bow glowing from within, swirling engraved filigree, crystal-like blade tips; arrowhead blazing with orange fire, golden and orange focal glow',
+    'The divine weapon is ornate gold glowing from within, swirling engraved filigree, crystal-like edges, blazing with orange fire; golden and orange focal glow',
   'blue-divine':
-    'Oversized ornate divine weapon of pale gold and sapphire, crackling with blue-white celestial energy, swirling engraved filigree; electric blue and gold focal glow',
+    'The divine weapon is ornate pale gold and sapphire, crackling with blue-white celestial energy, swirling engraved filigree; electric blue and gold focal glow',
   'crimson-war':
-    'Oversized ornate dark-gold weapon with red-hot glowing engravings, arrowhead wreathed in crimson fire; deep red and molten orange focal glow',
+    'The divine weapon is ornate dark gold with red-hot glowing engravings, wreathed in crimson fire; deep red and molten orange focal glow',
   'dusk-saffron':
-    'Oversized ornate golden weapon catching saffron sunset light, soft glowing filigree, arrowhead lit with saffron flame; saffron and rose-gold focal glow',
+    'The divine weapon is ornate gold catching saffron sunset light, soft glowing filigree, lit with saffron flame; saffron and rose-gold focal glow',
 };
 
 const SHOTS = {
   closeup:
-    'Dramatic close-up, chest-up, weapon drawn toward the viewer with extreme foreshortening, arrow tip almost touching the lens, character fills the frame',
+    'Dramatic close-up, chest-up, the weapon thrust toward the viewer with extreme foreshortening, character fills the frame',
   medium:
-    'Medium shot from the waist up, full bow visible, strong diagonal action line, clear hands',
+    'Medium shot from the waist up, the whole weapon visible, strong diagonal action line, clear hands',
   wide:
     'Wide heroic shot, full figure small against vast misty mountains and sky, glowing weapon still the focal point',
 };
